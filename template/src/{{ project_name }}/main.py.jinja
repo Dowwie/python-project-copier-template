@@ -1,0 +1,80 @@
+"""Main entrypoint for {{ project_name }}."""
+
+import sys
+from pathlib import Path
+
+from loguru import logger
+
+from {{ project_name }}.settings import get_settings
+
+
+def setup_logging() -> None:
+    """Configure loguru logging based on settings."""
+    settings = get_settings()
+
+    # Remove default handler
+    logger.remove()
+
+    # Add custom handler with settings-based configuration
+    logger.add(
+        sys.stderr,
+        format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
+        level=settings.log_level,
+        colorize=True,
+    )
+
+    # Optionally add file logging
+    # log_path = Path("logs")
+    # log_path.mkdir(exist_ok=True)
+    # logger.add(
+    #     log_path / "{{ project_name }}.log",
+    #     rotation="500 MB",
+    #     retention="10 days",
+    #     level=settings.log_level,
+    # )
+
+    if settings.debug:
+        logger.warning("Debug mode is enabled")
+
+
+def main() -> int:
+    """Main application entrypoint.
+
+    Returns:
+        Exit code (0 for success, non-zero for error)
+    """
+    # Initialize logging
+    setup_logging()
+    settings = get_settings()
+
+    logger.info(f"Starting {settings.app_name}")
+    logger.debug(f"Settings: {settings.model_dump()}")
+
+    try:
+        # Your application logic goes here
+        logger.info("Application running successfully")
+
+        # Example usage
+        logger.trace("This is a trace message")
+        logger.debug("This is a debug message")
+        logger.info("This is an info message")
+        logger.success("This is a success message")
+        logger.warning("This is a warning message")
+        logger.error("This is an error message")
+
+        return 0
+
+    except KeyboardInterrupt:
+        logger.info("Application interrupted by user")
+        return 130
+
+    except Exception as e:
+        logger.exception(f"Unexpected error: {e}")
+        return 1
+
+    finally:
+        logger.info(f"Shutting down {settings.app_name}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

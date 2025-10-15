@@ -1,0 +1,33 @@
+# direnv configuration for {{ project_name }}
+# This file automatically activates the uv environment when you enter the project directory
+# Run 'direnv allow' after generating the project to enable
+
+# Use uv for Python environment management
+source_up_if_exists
+
+# Activate uv virtual environment
+if command -v uv &> /dev/null; then
+    # Create .venv if it doesn't exist
+    if [ ! -d ".venv" ]; then
+        echo "Creating virtual environment with uv..."
+        uv venv
+    fi
+
+    # Activate the virtual environment
+    source .venv/bin/activate
+else
+    echo "Warning: uv is not installed. Please install uv: https://docs.astral.sh/uv/"
+fi
+
+# Load environment variables from .env file if it exists
+dotenv_if_exists .env
+
+# Export project-specific environment variables
+export {{ project_name|upper }}_CONFIG_PATH="${PWD}/config/settings.toml"
+export PYTHONPATH="${PWD}/src:${PYTHONPATH}"
+
+# Optional: Set Python warnings
+# export PYTHONWARNINGS="default"
+
+# Optional: Enable Python development mode
+# export PYTHONDEVMODE=1

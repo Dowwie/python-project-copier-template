@@ -1,0 +1,33 @@
+"""Tests for main module."""
+
+import pytest
+from {{ project_name }}.main import main, setup_logging
+from {{ project_name }}.settings import get_settings
+
+
+def test_get_settings():
+    """Test that settings can be loaded."""
+    settings = get_settings()
+    assert settings is not None
+    assert settings.app_name == "{{ project_name }}"
+
+
+def test_setup_logging():
+    """Test that logging setup doesn't raise errors."""
+    setup_logging()  # Should not raise
+
+
+def test_main_returns_success():
+    """Test that main function returns success code."""
+    # This is a basic test - you may want to mock parts of main()
+    # depending on your actual implementation
+    result = main()
+    assert result == 0
+
+
+# Add more tests for your application logic
+# Example:
+# def test_custom_function():
+#     from {{ project_name }}.main import custom_function
+#     result = custom_function("input")
+#     assert result == "expected_output"

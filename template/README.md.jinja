@@ -1,0 +1,126 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+## Features
+
+- **Modern Python tooling** with [uv](https://docs.astral.sh/uv/) for fast dependency management
+- **Configuration management** using [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) with TOML support
+- **Environment management** with [direnv](https://direnv.net/) for automatic activation
+- **Logging** with [loguru](https://github.com/Delgan/loguru) for elegant log output
+- **Code quality** tools: ruff, mypy, pytest
+
+## Prerequisites
+
+- Python {{ python_version }}+
+- [uv](https://docs.astral.sh/uv/) - Install with: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- [direnv](https://direnv.net/) - Install with: `brew install direnv` (macOS) or see [installation guide](https://direnv.net/docs/installation.html)
+
+## Setup
+
+1. **Install dependencies:**
+   ```bash
+   uv sync
+   ```
+
+2. **Configure settings:**
+   ```bash
+   cp config/settings.toml.example config/settings.toml
+   # Edit config/settings.toml with your settings
+   ```
+
+3. **Set up environment variables:**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your environment-specific values
+   ```
+
+4. **Enable direnv:**
+   ```bash
+   direnv allow
+   ```
+
+## Usage
+
+Run the application:
+
+```bash
+# Using uv
+uv run python -m {{ project_name }}
+
+# Or if direnv is active and you're in the project directory
+python -m {{ project_name }}
+```
+
+## Configuration
+
+Configuration is managed through two layers:
+
+1. **TOML configuration** (`config/settings.toml`): Base configuration
+2. **Environment variables**: Override TOML settings using `{{ project_name|upper }}_` prefix
+
+Example:
+```bash
+# Override log level
+export {{ project_name|upper }}_LOG_LEVEL=DEBUG
+
+# Override nested config (using double underscore)
+export {{ project_name|upper }}_DATABASE__HOST=production-db.example.com
+```
+
+## Development
+
+### Running tests
+
+```bash
+uv run pytest
+```
+
+### Code quality
+
+```bash
+# Format and lint
+uv run ruff check --fix .
+uv run ruff format .
+
+# Type checking
+uv run mypy src
+```
+
+### Adding dependencies
+
+```bash
+# Add runtime dependency
+uv add package-name
+
+# Add development dependency
+uv add --dev package-name
+```
+
+## Project Structure
+
+```
+{{ project_name }}/
+├── config/
+│   └── settings.toml          # Configuration file
+├── src/
+│   └── {{ project_name }}/
+│       ├── __init__.py
+│       ├── __main__.py        # Module entry point
+│       ├── main.py            # Main application logic
+│       └── settings.py        # Settings management
+├── tests/
+│   └── test_main.py           # Tests
+├── .envrc                     # direnv configuration
+├── .env                       # Environment variables (not in git)
+├── pyproject.toml             # Project configuration
+└── README.md
+```
+
+## License
+
+[Your License Here]
+
+## Author
+
+{{ author_name }} <{{ author_email }}>

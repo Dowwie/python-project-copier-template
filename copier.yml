@@ -1,0 +1,63 @@
+# Copier template configuration for Python projects
+# https://copier.readthedocs.io/
+
+# Questions to ask when generating the project
+_subdirectory: template
+
+project_name:
+  type: str
+  help: What is your project name? (e.g., my_awesome_project)
+  validator: >-
+    {% if not project_name %}
+    Project name is required
+    {% elif not project_name.isidentifier() %}
+    Project name must be a valid Python identifier (lowercase, underscores allowed, no spaces)
+    {% endif %}
+
+project_description:
+  type: str
+  help: Brief description of your project
+  default: A Python project
+
+author_name:
+  type: str
+  help: Author name
+  default: Your Name
+
+author_email:
+  type: str
+  help: Author email
+  default: your.email@example.com
+
+python_version:
+  type: str
+  help: Minimum Python version
+  default: "3.11"
+  choices:
+    - "3.11"
+    - "3.12"
+    - "3.13"
+
+# Template settings
+_templates_suffix: .jinja
+_skip_if_exists:
+  - config/settings.toml
+  - .env.example
+
+_jinja_extensions:
+  - jinja2_time.TimeExtension
+
+# Message after project generation
+_message_after_copy: |
+
+  Your project "{{ project_name }}" has been created successfully!
+
+  Next steps:
+    1. cd {{ _copier_conf.dst_path }}
+    2. Install dependencies: uv sync
+    3. Copy config/settings.toml.example to config/settings.toml and customize
+    4. Copy .env.example to .env and set environment-specific values
+    5. Allow direnv: direnv allow
+    6. Run the project: uv run python -m {{ project_name }}
+
+  Happy coding!

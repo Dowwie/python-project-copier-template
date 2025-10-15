@@ -1,0 +1,75 @@
+"""Application settings management using pydantic-settings."""
+
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Handle TOML loading for Python < 3.11
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from TOML configuration file."""
+
+    model_config = SettingsConfigDict(
+        toml_file="config/settings.toml",
+        env_prefix="{{ project_name|upper }}_",
+        env_nested_delimiter="__",
+        case_sensitive=False,
+    )
+
+    # Application settings
+    app_name: str = Field(default="{{ project_name }}", description="Application name")
+    debug: bool = Field(default=False, description="Debug mode")
+    log_level: Literal["TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
+        default="INFO", description="Logging level"
+    )
+
+    # Add your custom settings here
+    # Example:
+    # api_key: str = Field(default="", description="API key")
+    # max_retries: int = Field(default=3, description="Maximum number of retries")
+
+    @classmethod
+    def from_toml(cls, config_path: str | Path) -> "Settings":
+        """Load settings from a TOML file.
+
+        Args:
+            config_path: Path to the TOML configuration file
+
+        Returns:
+            Settings instance with loaded configuration
+        """
+        config_file = Path(config_path)
+        if not config_file.exists():
+            raise FileNotFoundError(f"Configuration file not found: {config_file}")
+
+        with open(config_file, "rb") as f:
+            config_data = tomllib.load(f)
+
+        return cls(**config_data)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Get application settings.
+
+    Settings are loaded from:
+    1. config/settings.toml (base configuration)
+    2. Environment variables with {{ project_name|upper }}_ prefix
+
+    Environment variables override TOML settings.
+
+    The resulting instance is cached, so repeated calls reuse the same settings object.
+
+    Returns:
+        Settings instance
+    """
+    return Settings()
